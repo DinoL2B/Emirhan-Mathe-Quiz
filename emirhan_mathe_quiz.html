@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emirhan – Mathe Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #2563eb; --blue-light: #dbeafe; --blue-dark: #1e40af;
+    --green: #16a34a; --green-light: #dcfce7;
+    --red: #dc2626; --red-light: #fee2e2;
+    --amber: #d97706; --amber-light: #fef3c7;
+    --gray: #6b7280; --gray-light: #f3f4f6; --gray-mid: #e5e7eb;
+    --white: #ffffff; --dark: #111827;
+    --radius: 14px; --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0f4ff;
+    min-height: 100vh;
+    padding: 1.5rem 1rem 3rem;
+    color: var(--dark);
+  }
+
+  .container { max-width: 680px; margin: 0 auto; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header h1 { font-size: 28px; font-weight: 800; color: var(--blue-dark); }
+  .header p { font-size: 15px; color: var(--gray); margin-top: 4px; }
+
+  /* PROGRESS */
+  .progress-wrap { background: white; border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
+  .progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray); margin-bottom: 8px; }
+  .progress-bar { height: 8px; background: var(--gray-mid); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--blue); border-radius: 4px; transition: width 0.4s ease; }
+  .score-pills { display: flex; gap: 10px; margin-top: 10px; }
+  .pill { padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+  .pill-green { background: var(--green-light); color: var(--green); }
+  .pill-red { background: var(--red-light); color: var(--red); }
+
+  /* QUESTION CARD */
+  .q-card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; }
+  .q-type-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 20px; background: var(--blue-light); color: var(--blue-dark); margin-bottom: 10px; }
+  .q-text { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--dark); margin-bottom: 6px; }
+  .q-sub { font-size: 14px; color: var(--gray); margin-bottom: 1.25rem; }
+
+  /* VISUAL SHAPE */
+  .shape-wrap { display: flex; justify-content: center; margin-bottom: 1.25rem; }
+  .shape-svg { max-width: 320px; width: 100%; }
+
+  /* MULTIPLE CHOICE */
+  .mc-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mc-btn {
+    padding: 14px 12px; border: 2px solid var(--gray-mid); background: var(--gray-light);
+    border-radius: 12px; cursor: pointer; font-size: 15px; font-weight: 700;
+    font-family: 'Nunito', sans-serif; color: var(--dark); text-align: center;
+    transition: all 0.15s;
+  }
+  .mc-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); }
+  .mc-btn.correct { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .mc-btn.wrong { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .mc-btn:disabled { cursor: default; }
+
+  /* DRAG & DROP */
+  .dd-area { margin-bottom: 1rem; }
+  .dd-label { font-size: 13px; color: var(--gray); font-weight: 600; margin-bottom: 8px; }
+  .dd-cards { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; }
+  .dd-card {
+    padding: 10px 16px; background: var(--blue-light); border: 2px solid var(--blue);
+    border-radius: 10px; font-size: 15px; font-weight: 700; color: var(--blue-dark);
+    cursor: grab; user-select: none; transition: all 0.15s;
+  }
+  .dd-card:active { cursor: grabbing; opacity: 0.7; transform: scale(1.05); }
+  .dd-card.dragging { opacity: 0.4; }
+  .dd-slots { display: flex; gap: 10px; flex-wrap: wrap; }
+  .dd-slot {
+    min-width: 120px; min-height: 48px; border: 2px dashed var(--gray-mid);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--gray); font-weight: 600; padding: 6px 10px;
+    transition: all 0.15s; background: var(--gray-light);
+  }
+  .dd-slot.dragover { border-color: var(--blue); background: var(--blue-light); }
+  .dd-slot.filled { border-style: solid; border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); font-weight: 700; font-size: 15px; cursor: pointer; }
+  .dd-slot.correct { border-color: var(--green); background: var(--green-light); color: var(--green); border-style: solid; }
+  .dd-slot.wrong { border-color: var(--red); background: var(--red-light); color: var(--red); border-style: solid; }
+
+  /* FORMULA DISPLAY */
+  .formula-box { background: var(--amber-light); border: 2px solid var(--amber); border-radius: 10px; padding: 10px 16px; font-size: 15px; font-weight: 700; color: #92400e; margin-bottom: 1rem; text-align: center; }
+
+  /* FEEDBACK */
+  .feedback { font-size: 15px; font-weight: 700; margin: 1rem 0 0; min-height: 24px; text-align: center; }
+  .feedback.ok { color: var(--green); }
+  .feedback.nok { color: var(--red); }
+
+  /* BUTTONS */
+  .btn-check { width: 100%; padding: 13px; border: none; background: var(--blue); color: white; border-radius: 12px; font-size: 16px; font-weight: 800; font-family: 'Nunito', sans-serif; cursor: pointer; margin-top: 1rem; transition: all 0.15s; display: none; }
+  .btn-check:hover { background: var(--blue-dark); }
+  .btn-next { width: 100%; padding: 13px; border: 2px solid var(--blue); background: white; color: var(--blue); border-radius: 12px; font-size: 16px; font-weight: 800; font-family: 'Nunito', sans-serif; cursor: pointer; margin-top: 10px; transition: all 0.15s; display: none; }
+  .btn-next:hover { background: var(--blue-light); }
+
+  /* RESULT */
+  .result-card { background: white; border-radius: var(--radius); padding: 2.5rem 1.5rem; text-align: center; box-shadow: var(--shadow); }
+  .result-emoji { font-size: 56px; margin-bottom: 12px; }
+  .result-score { font-size: 52px; font-weight: 800; color: var(--blue-dark); }
+  .result-sub { font-size: 16px; color: var(--gray); margin: 8px 0 20px; }
+  .result-msg { font-size: 17px; font-weight: 700; color: var(--dark); margin-bottom: 24px; }
+  .result-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+  .result-stat { padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; }
+  .btn-restart { padding: 13px 32px; border: 2px solid var(--blue); background: var(--blue); color: white; border-radius: 12px; font-size: 16px; font-weight: 800; font-family: 'Nunito', sans-serif; cursor: pointer; transition: all 0.15s; }
+  .btn-restart:hover { background: var(--blue-dark); }
+
+  /* SENDING INDICATOR */
+  .sending { font-size: 12px; color: var(--gray); text-align: center; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📐 Mathe Quiz</h1>
+    <p>Flächeninhalt & Umfang — Emirhan, let's go!</p>
+  </div>
+
+  <div id="quiz-wrap"></div>
+</div>
+
+<script>
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxp0DJ8Lot3Ua6414gjB5BpGojNKtDycT9UHrltuIKjbPOtVrHWtMhr9NwbxGlldxO-/exec";
+
+// ─── AUFGABEN ────────────────────────────────────────────────────────────────
+const allQuestions = [
+
+  // ── DRAG & DROP: Formeln zuordnen ──
+  {
+    id: 1, type: "dd", category: "Formel",
+    text: "Ziehe die richtige Formel in das Feld!",
+    sub: "Wie berechnet man den Flächeninhalt eines Rechtecks?",
+    slots: [{ label: "Flächeninhalt Rechteck", answer: "A = l × b" }],
+    cards: ["A = l × b", "U = 2×(l+b)", "A = a × a", "U = 4 × a"],
+    shape: "rect"
+  },
+  {
+    id: 2, type: "dd", category: "Formel",
+    text: "Ziehe die richtige Formel in das Feld!",
+    sub: "Wie berechnet man den Umfang eines Rechtecks?",
+    slots: [{ label: "Umfang Rechteck", answer: "U = 2×(l+b)" }],
+    cards: ["A = l × b", "U = 2×(l+b)", "A = a × a", "U = 4 × a"],
+    shape: "rect"
+  },
+  {
+    id: 3, type: "dd", category: "Formel",
+    text: "Ziehe die richtige Formel in das Feld!",
+    sub: "Wie berechnet man den Flächeninhalt eines Quadrats?",
+    slots: [{ label: "Flächeninhalt Quadrat", answer: "A = a × a" }],
+    cards: ["A = l × b", "U = 2×(l+b)", "A = a × a", "U = 4 × a"],
+    shape: "quad"
+  },
+  {
+    id: 4, type: "dd", category: "Formel",
+    text: "Ziehe die richtige Formel in das Feld!",
+    sub: "Wie berechnet man den Umfang eines Quadrats?",
+    slots: [{ label: "Umfang Quadrat", answer: "U = 4 × a" }],
+    cards: ["A = l × b", "U = 2×(l+b)", "A = a × a", "U = 4 × a"],
+    shape: "quad"
+  },
+
+  // ── MULTIPLE CHOICE: Was ist was? ──
+  {
+    id: 5, type: "mc", category: "Konzept",
+    text: "Was beschreibt der UMFANG?",
+    sub: "Denk an die Ameise, die außen rumläuft! 🐜",
+    options: ["Die Fläche innen", "Die Länge des Randes", "Wie schwer etwas ist", "Wie hoch etwas ist"],
+    answer: "Die Länge des Randes",
+    shape: "rect"
+  },
+  {
+    id: 6, type: "mc", category: "Konzept",
+    text: "Was beschreibt der FLÄCHENINHALT?",
+    sub: "Denk an Kacheln, die du reinlegst! 🟦",
+    options: ["Den Rand der Form", "Die Höhe der Form", "Den Platz innen", "Die Anzahl der Ecken"],
+    answer: "Den Platz innen",
+    shape: "rect"
+  },
+  {
+    id: 7, type: "mc", category: "Konzept",
+    text: "In welcher Einheit misst man den Flächeninhalt?",
+    sub: "",
+    options: ["cm", "m", "cm²", "kg"],
+    answer: "cm²",
+    shape: null
+  },
+  {
+    id: 8, type: "mc", category: "Konzept",
+    text: "In welcher Einheit misst man den Umfang?",
+    sub: "",
+    options: ["cm²", "m²", "cm", "Stück"],
+    answer: "cm",
+    shape: null
+  },
+
+  // ── MULTIPLE CHOICE: Berechnung Rechteck ──
+  {
+    id: 9, type: "mc", category: "Rechteck",
+    text: "Rechteck: Länge = 6 cm, Breite = 4 cm",
+    sub: "Was ist der Flächeninhalt?",
+    options: ["20 cm²", "24 cm²", "10 cm²", "48 cm²"],
+    answer: "24 cm²",
+    shape: "rect64"
+  },
+  {
+    id: 10, type: "mc", category: "Rechteck",
+    text: "Rechteck: Länge = 6 cm, Breite = 4 cm",
+    sub: "Was ist der Umfang?",
+    options: ["24 cm", "20 cm", "10 cm", "48 cm"],
+    answer: "20 cm",
+    shape: "rect64"
+  },
+  {
+    id: 11, type: "mc", category: "Rechteck",
+    text: "Rechteck: Länge = 9 cm, Breite = 3 cm",
+    sub: "Was ist der Flächeninhalt?",
+    options: ["27 cm²", "24 cm²", "36 cm²", "12 cm²"],
+    answer: "27 cm²",
+    shape: "rect93"
+  },
+  {
+    id: 12, type: "mc", category: "Rechteck",
+    text: "Rechteck: Länge = 9 cm, Breite = 3 cm",
+    sub: "Was ist der Umfang?",
+    options: ["27 cm", "24 cm", "12 cm", "36 cm"],
+    answer: "24 cm",
+    shape: "rect93"
+  },
+
+  // ── MULTIPLE CHOICE: Quadrat ──
+  {
+    id: 13, type: "mc", category: "Quadrat",
+    text: "Quadrat: Seite = 5 cm",
+    sub: "Was ist der Flächeninhalt?",
+    options: ["20 cm²", "25 cm²", "10 cm²", "15 cm²"],
+    answer: "25 cm²",
+    shape: "quad5"
+  },
+  {
+    id: 14, type: "mc", category: "Quadrat",
+    text: "Quadrat: Seite = 5 cm",
+    sub: "Was ist der Umfang?",
+    options: ["25 cm", "5 cm", "20 cm", "15 cm"],
+    answer: "20 cm",
+    shape: "quad5"
+  },
+
+  // ── DRAG & DROP: L-Form (Aufgabe 5) ──
+  {
+    id: 15, type: "dd", category: "L-Form",
+    text: "Das L-förmige Zimmer — Aufgabe 5!",
+    sub: "Ordne die richtigen Werte zu: Gesamtfläche, Eckfläche, echte Fläche",
+    slots: [
+      { label: "Ganzes Rechteck (8×6)", answer: "48 m²" },
+      { label: "Fehlende Ecke (3×2)", answer: "6 m²" },
+      { label: "Zimmer Fläche", answer: "42 m²" }
+    ],
+    cards: ["48 m²", "6 m²", "42 m²", "36 m²", "54 m²", "12 m²"],
+    shape: "lform"
+  }
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let questions = [];
+let current = 0;
+let correct = 0;
+let wrong = 0;
+let answered = false;
+let dragSrc = null;
+
+// ─── SHAPES ─────────────────────────────────────────────────────────────────
+function getShape(id) {
+  const shapes = {
+    rect: `<svg class="shape-svg" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="30" width="240" height="120" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <line x1="30" y1="14" x2="270" y2="14" stroke="#2563eb" stroke-width="1" marker-end="url(#a)" marker-start="url(#a)"/>
+      <text x="150" y="10" text-anchor="middle" font-size="12" fill="#1e40af" font-family="Nunito,sans-serif">Länge (l)</text>
+      <line x1="282" y1="30" x2="282" y2="150" stroke="#2563eb" stroke-width="1" marker-end="url(#a)" marker-start="url(#a)"/>
+      <text x="296" y="94" text-anchor="middle" font-size="12" fill="#1e40af" font-family="Nunito,sans-serif" transform="rotate(90,296,94)">Breite (b)</text>
+      <text x="150" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af" font-family="Nunito,sans-serif">Rechteck</text>
+      <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.5"/></marker></defs>
+    </svg>`,
+    quad: `<svg class="shape-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="30" width="140" height="140" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <line x1="30" y1="14" x2="170" y2="14" stroke="#2563eb" stroke-width="1" marker-end="url(#a2)" marker-start="url(#a2)"/>
+      <text x="100" y="10" text-anchor="middle" font-size="12" fill="#1e40af" font-family="Nunito,sans-serif">Seite (a)</text>
+      <text x="100" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af" font-family="Nunito,sans-serif">Quadrat</text>
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.5"/></marker></defs>
+    </svg>`,
+    rect64: `<svg class="shape-svg" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="40" width="240" height="100" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <line x1="30" y1="24" x2="270" y2="24" stroke="#2563eb" stroke-width="1" marker-end="url(#a3)" marker-start="url(#a3)"/>
+      <text x="150" y="19" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af" font-family="Nunito,sans-serif">6 cm</text>
+      <line x1="284" y1="40" x2="284" y2="140" stroke="#2563eb" stroke-width="1" marker-end="url(#a3)" marker-start="url(#a3)"/>
+      <text x="298" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af" font-family="Nunito,sans-serif" transform="rotate(90,298,94)">4 cm</text>
+      <text x="150" y="96" text-anchor="middle" font-size="13" fill="#1e40af" font-family="Nunito,sans-serif">6 × 4 = ?</text>
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.5"/></marker></defs>
+    </svg>`,
+    rect93: `<svg class="shape-svg" viewBox="0 0 340 130" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="30" width="300" height="70" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <line x1="20" y1="14" x2="320" y2="14" stroke="#2563eb" stroke-width="1" marker-end="url(#a4)" marker-start="url(#a4)"/>
+      <text x="170" y="10" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af" font-family="Nunito,sans-serif">9 cm</text>
+      <line x1="332" y1="30" x2="332" y2="100" stroke="#2563eb" stroke-width="1" marker-end="url(#a4)" marker-start="url(#a4)"/>
+      <text x="340" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af" font-family="Nunito,sans-serif" transform="rotate(90,340,68)">3 cm</text>
+      <text x="170" y="70" text-anchor="middle" font-size="13" fill="#1e40af" font-family="Nunito,sans-serif">9 × 3 = ?</text>
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.5"/></marker></defs>
+    </svg>`,
+    quad5: `<svg class="shape-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="30" width="140" height="140" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <line x1="30" y1="14" x2="170" y2="14" stroke="#2563eb" stroke-width="1" marker-end="url(#a5)" marker-start="url(#a5)"/>
+      <text x="100" y="10" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af" font-family="Nunito,sans-serif">5 cm</text>
+      <text x="100" y="105" text-anchor="middle" font-size="13" fill="#1e40af" font-family="Nunito,sans-serif">5 × 5 = ?</text>
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#2563eb" stroke-width="1.5"/></marker></defs>
+    </svg>`,
+    lform: `<svg class="shape-svg" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="20,20 180,20 180,90 260,90 260,200 20,200" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <rect x="180" y="20" width="80" height="70" fill="white" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 3"/>
+      <text x="220" y="58" text-anchor="middle" font-size="11" fill="#dc2626" font-family="Nunito,sans-serif" font-weight="700">3m×2m</text>
+      <text x="100" y="24" text-anchor="middle" font-size="11" fill="#1e40af" font-family="Nunito,sans-serif" font-weight="700">5 m</text>
+      <text x="225" y="24" text-anchor="middle" font-size="11" fill="#dc2626" font-family="Nunito,sans-serif">(3 m)</text>
+      <text x="8" y="114" text-anchor="middle" font-size="11" fill="#1e40af" font-family="Nunito,sans-serif" font-weight="700" transform="rotate(-90,8,114)">6 m</text>
+      <text x="270" y="145" text-anchor="middle" font-size="11" fill="#1e40af" font-family="Nunito,sans-serif" font-weight="700" transform="rotate(90,270,145)">4 m</text>
+      <text x="215" y="89" text-anchor="middle" font-size="11" fill="#1e40af" font-family="Nunito,sans-serif" font-weight="700">3 m</text>
+      <text x="140" y="130" text-anchor="middle" font-size="13" fill="#1e40af" font-family="Nunito,sans-serif" font-weight="700">Dein Zimmer</text>
+      <text x="140" y="148" text-anchor="middle" font-size="11" fill="#1e40af" font-family="Nunito,sans-serif">8m × 6m − 3m × 2m = ?</text>
+    </svg>`
+  };
+  return shapes[id] || "";
+}
+
+// ─── SHUFFLE ─────────────────────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  questions = shuffle(allQuestions).slice(0, 15);
+  current = 0; correct = 0; wrong = 0;
+  renderQuestion();
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+  const pct = (current / 15) * 100;
+  const wrap = document.getElementById("quiz-wrap");
+
+  wrap.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>Frage ${current + 1} von 15</span>
+        <span>${q.category}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="score-pills">
+        <span class="pill pill-green">✅ ${correct} richtig</span>
+        <span class="pill pill-red">❌ ${wrong} falsch</span>
+      </div>
+    </div>
+    <div class="q-card">
+      <span class="q-type-badge">${q.type === "mc" ? "Multiple Choice" : "Drag & Drop"}</span>
+      <div class="q-text">${q.text}</div>
+      ${q.sub ? `<div class="q-sub">${q.sub}</div>` : ""}
+      ${q.shape ? `<div class="shape-wrap">${getShape(q.shape)}</div>` : ""}
+      <div id="interaction-area"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-check" id="btn-check" onclick="checkDD()">Überprüfen ✓</button>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">${current < 14 ? "Weiter →" : "Ergebnis →"}</button>
+    </div>
+    <div class="sending" id="sending"></div>
+  `;
+
+  if (q.type === "mc") renderMC(q);
+  else renderDD(q);
+}
+
+function renderMC(q) {
+  const opts = shuffle(q.options);
+  const area = document.getElementById("interaction-area");
+  area.innerHTML = `<div class="mc-options">${opts.map(o =>
+    `<button class="mc-btn" onclick="checkMC(this,'${o.replace(/'/g,"&#39;")}','${q.answer.replace(/'/g,"&#39;")}')">${o}</button>`
+  ).join("")}</div>`;
+}
+
+function renderDD(q) {
+  const area = document.getElementById("interaction-area");
+  const cards = shuffle(q.cards);
+  const slotsHTML = q.slots.map((s, i) =>
+    `<div class="dd-slot" id="slot-${i}" data-answer="${s.answer}"
+      ondragover="event.preventDefault();this.classList.add('dragover')"
+      ondragleave="this.classList.remove('dragover')"
+      ondrop="dropCard(event,${i})"
+      onclick="returnCard(${i})">
+      <span class="slot-label-text">${s.label}</span>
+    </div>`
+  ).join("");
+  const cardsHTML = cards.map(c =>
+    `<div class="dd-card" draggable="true" id="card-${c.replace(/\s/g,'_').replace(/[^a-z0-9_]/gi,'')}"
+      ondragstart="dragStart(event,'${c.replace(/'/g,"&#39;")}')"
+      ondragend="this.classList.remove('dragging')"
+      onclick="tapCard(this,'${c.replace(/'/g,"&#39;")}')">
+      ${c}
+    </div>`
+  ).join("");
+
+  area.innerHTML = `
+    <div class="dd-area">
+      <div class="dd-label">📦 Ziehe die Karten in die richtigen Felder:</div>
+      <div class="dd-slots">${slotsHTML}</div>
+    </div>
+    <div class="dd-area">
+      <div class="dd-label">🃏 Karten:</div>
+      <div class="dd-cards" id="card-pool">${cardsHTML}</div>
+    </div>
+  `;
+  document.getElementById("btn-check").style.display = "block";
+}
+
+// ─── DRAG & DROP LOGIC ───────────────────────────────────────────────────────
+let dragValue = null;
+let tapSelected = null;
+
+function dragStart(e, val) {
+  dragValue = val;
+  e.target.classList.add("dragging");
+}
+
+function dropCard(e, slotIdx) {
+  e.preventDefault();
+  const slot = document.getElementById("slot-"+slotIdx);
+  slot.classList.remove("dragover");
+  if (!dragValue) return;
+
+  const prev = slot.dataset.current;
+  if (prev) {
+    const pool = document.getElementById("card-pool");
+    const restored = document.createElement("div");
+    restored.className = "dd-card";
+    restored.draggable = true;
+    restored.textContent = prev;
+    restored.setAttribute("ondragstart", `dragStart(event,'${prev}')`);
+    restored.setAttribute("ondragend", "this.classList.remove('dragging')");
+    restored.setAttribute("onclick", `tapCard(this,'${prev}')`);
+    pool.appendChild(restored);
+  }
+
+  const srcCard = document.querySelector(`.dd-card.dragging`) ||
+    [...document.querySelectorAll(".dd-card")].find(c => c.textContent.trim() === dragValue);
+  if (srcCard) srcCard.remove();
+
+  slot.dataset.current = dragValue;
+  slot.classList.add("filled");
+  slot.innerHTML = dragValue;
+  dragValue = null;
+}
+
+function returnCard(slotIdx) {
+  const slot = document.getElementById("slot-"+slotIdx);
+  if (!slot.dataset.current || slot.classList.contains("correct") || slot.classList.contains("wrong")) return;
+  const val = slot.dataset.current;
+  slot.dataset.current = "";
+  slot.classList.remove("filled");
+  slot.innerHTML = `<span class="slot-label-text">${questions[current].slots[slotIdx].label}</span>`;
+  const pool = document.getElementById("card-pool");
+  const card = document.createElement("div");
+  card.className = "dd-card";
+  card.draggable = true;
+  card.textContent = val;
+  card.setAttribute("ondragstart", `dragStart(event,'${val}')`);
+  card.setAttribute("ondragend", "this.classList.remove('dragging')");
+  card.setAttribute("onclick", `tapCard(this,'${val}')`);
+  pool.appendChild(card);
+}
+
+// Tap-to-place for mobile
+function tapCard(el, val) {
+  if (tapSelected && tapSelected.el === el) {
+    el.style.outline = "";
+    tapSelected = null;
+    return;
+  }
+  document.querySelectorAll(".dd-card").forEach(c => c.style.outline = "");
+  el.style.outline = "3px solid #2563eb";
+  tapSelected = { el, val };
+}
+
+document.addEventListener("click", function(e) {
+  if (!tapSelected) return;
+  const slot = e.target.closest(".dd-slot");
+  if (!slot) return;
+  const slotIdx = parseInt(slot.id.replace("slot-",""));
+  dragValue = tapSelected.val;
+  tapSelected.el.classList.add("dragging");
+  dropCard({ preventDefault: ()=>{} }, slotIdx);
+  tapSelected = null;
+});
+
+// ─── CHECK LOGIC ─────────────────────────────────────────────────────────────
+function checkMC(btn, chosen, answer) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll(".mc-btn").forEach(b => b.disabled = true);
+  const fb = document.getElementById("feedback");
+  const isOk = chosen === answer;
+  btn.classList.add(isOk ? "correct" : "wrong");
+  if (!isOk) {
+    document.querySelectorAll(".mc-btn").forEach(b => {
+      if (b.textContent.trim() === answer) b.classList.add("correct");
+    });
+  }
+  if (isOk) { correct++; fb.textContent = "Super! ✅ Richtig!"; fb.className = "feedback ok"; }
+  else { wrong++; fb.textContent = `❌ Fast! Richtig wäre: ${answer}`; fb.className = "feedback nok"; }
+  document.getElementById("btn-next").style.display = "block";
+  sendToSheet(q, chosen, isOk);
+}
+
+function checkDD() {
+  if (answered) return;
+  const q = questions[current];
+  let allFilled = true;
+  q.slots.forEach((s, i) => {
+    const slot = document.getElementById("slot-"+i);
+    if (!slot.dataset.current) allFilled = false;
+  });
+  if (!allFilled) {
+    document.getElementById("feedback").textContent = "Füll bitte alle Felder aus! 👆";
+    document.getElementById("feedback").className = "feedback nok";
+    return;
+  }
+  answered = true;
+  document.getElementById("btn-check").style.display = "none";
+  let allOk = true;
+  q.slots.forEach((s, i) => {
+    const slot = document.getElementById("slot-"+i);
+    const isOk = slot.dataset.current === s.answer;
+    slot.classList.add(isOk ? "correct" : "wrong");
+    if (!isOk) allOk = false;
+  });
+  const fb = document.getElementById("feedback");
+  if (allOk) { correct++; fb.textContent = "Perfekt! ✅ Alles richtig!"; fb.className = "feedback ok"; }
+  else { wrong++; fb.textContent = "❌ Nicht ganz — schau dir die roten Felder an!"; fb.className = "feedback nok"; }
+  document.getElementById("btn-next").style.display = "block";
+  const chosen = q.slots.map((s,i) => document.getElementById("slot-"+i).dataset.current || "leer").join(" | ");
+  sendToSheet(q, chosen, allOk);
+}
+
+// ─── NEXT ────────────────────────────────────────────────────────────────────
+function nextQ() {
+  current++;
+  if (current >= 15) showResult();
+  else renderQuestion();
+}
+
+// ─── RESULT ──────────────────────────────────────────────────────────────────
+function showResult() {
+  const pct = Math.round((correct / 15) * 100);
+  let emoji = pct >= 90 ? "🏆" : pct >= 70 ? "💪" : pct >= 50 ? "📚" : "🔄";
+  let msg = pct >= 90 ? "Hammer! Du hast das voll drauf!"
+    : pct >= 70 ? "Sehr gut! Noch ein bisschen üben!"
+    : pct >= 50 ? "Nicht schlecht! Nochmal versuchen!"
+    : "Weiter üben — du schaffst das!";
+
+  document.getElementById("quiz-wrap").innerHTML = `
+    <div class="result-card">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-score">${correct}/15</div>
+      <div class="result-sub">${pct}% richtig</div>
+      <div class="result-msg">${msg}</div>
+      <div class="result-breakdown">
+        <div class="result-stat" style="background:#dcfce7;color:#16a34a">✅ ${correct} richtig</div>
+        <div class="result-stat" style="background:#fee2e2;color:#dc2626">❌ ${wrong} falsch</div>
+      </div>
+      <button class="btn-restart" onclick="startQuiz()">Nochmal versuchen 🔄</button>
+    </div>
+  `;
+}
+
+// ─── SHEETS ──────────────────────────────────────────────────────────────────
+function sendToSheet(q, antwort, isOk) {
+  const now = new Date();
+  const datum = now.toLocaleDateString("de-DE");
+  const uhrzeit = now.toLocaleTimeString("de-DE");
+  const data = {
+    datum, uhrzeit,
+    frage: q.text + (q.sub ? " – " + q.sub : ""),
+    typ: q.category,
+    antwort: String(antwort),
+    richtig: isOk,
+    punkteSession: correct,
+    gesamtRichtig: correct,
+    gesamtFalsch: wrong
+  };
+  document.getElementById("sending").textContent = "Wird gespeichert...";
+  fetch(SHEET_URL, {
+    method: "POST",
+    body: JSON.stringify(data)
+  }).then(() => {
+    document.getElementById("sending").textContent = "✓ Gespeichert";
+    setTimeout(() => {
+      const s = document.getElementById("sending");
+      if (s) s.textContent = "";
+    }, 2000);
+  }).catch(() => {
+    const s = document.getElementById("sending");
+    if (s) s.textContent = "";
+  });
+}
+
+// ─── START ───────────────────────────────────────────────────────────────────
+startQuiz();
+</script>
+</body>
+</html>
